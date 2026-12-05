@@ -13,3 +13,6 @@ langgraph-checkpoint-sqlite==3.1.3
 langsmith==0.16.0
 # Sesión 7 · base vectorial de verdad (Chroma). Pesa ~ en la instalación: si falla en Windows, usa Codespaces
 chromadb==1.5.9
+
+# Interfaces de modelos y herramientas del chat clínico
+langchain-core==1.9.0

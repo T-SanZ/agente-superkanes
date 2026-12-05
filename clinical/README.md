@@ -7,7 +7,9 @@ Desde `agente/`, con Python 3.11 o superior:
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
-# Reutilizar el .env privado existente de Azure; ejemplo adicional en .env.superkanes.example.
+# Solo en instalaciones nuevas (no sobrescribir un .env existente):
+cp -n .env.example .env
+# Completar endpoint, clave y deployments de Azure en .env.
 .venv/bin/python -m clinical.ingest
 .venv/bin/python -m clinical.run
 ```
@@ -49,3 +51,7 @@ Rollback: conservar TAG e imagen anteriores; activar la revisión anterior de Co
 ```
 La evaluación live usa únicamente casos sintéticos, consume llamadas al modelo y registra métricas técnicas/validez estructural, no garantiza diagnóstico correcto. `pytest` sin ruta conserva la selección histórica del curso (solo platform); usar los comandos explícitos anteriores.
 
+
+## Chat con LangChain
+
+El chat usa LangChain Core para mensajes y herramientas de solo lectura: `buscar_casos_similares`, `consultar_documento` y `buscar_bibliografia_pubmed`. El modelo elige hasta tres llamadas; las fuentes se validan y la telemetría permanece local. PubMed recibe especie y términos clínicos permitidos, nunca el borrador completo. `.env.example` incluye la configuración clínica y las variables opcionales de despliegue; no contiene credenciales. Compose fija el modo `superkanes` y solo pasa las variables declaradas en `compose.superkanes.yaml`; habilitar la demo requiere configurar explícitamente `CLINICAL_PUBLIC_DEMO_ENABLED=true` en el entorno del servicio.

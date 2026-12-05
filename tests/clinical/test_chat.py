@@ -9,6 +9,9 @@ def service(answer='Posibilidad exploratoria con evidencia limitada.', source='S
     calls=[]
     def create(**kwargs):
         calls.append(kwargs)
+        if len(calls) == 1:
+            tool = NS(id='call-search', function=NS(name='buscar_casos_similares', arguments=json.dumps({'consulta':'vomiting fever'})))
+            return NS(choices=[NS(finish_reason='tool_calls', message=NS(content=None, tool_calls=[tool]))])
         return NS(choices=[NS(finish_reason='stop',message=NS(content=json.dumps(payload)))])
     return NS(retriever=NS(search=lambda draft: [hit]),client=NS(chat=NS(completions=NS(create=create))),deployment='fake',reasoning_effort=None,calls=calls)
 
@@ -56,7 +59,15 @@ def test_out_of_scope_answer_is_replaced_and_evidence_cleared():
 
 def test_repeated_document_citations_grouped():
     s = service()
-    s.client.chat.completions.create = lambda **kw: NS(choices=[NS(finish_reason='stop', message=NS(content=json.dumps({'in_scope':True, 'answer':'Orientación.', 'evidence':[{'source_id':'S1','passage_id':'P1'}]*2, 'context_quotes':[]})))])
+    original = s.client.chat.completions.create
+    def create(**kwargs):
+        response = original(**kwargs)
+        if response.choices[0].finish_reason == 'stop':
+            payload = json.loads(response.choices[0].message.content)
+            payload['evidence'] *= 2
+            response.choices[0].message.content = json.dumps(payload)
+        return response
+    s.client.chat.completions.create = create
     result = chat(s, ChatRequest(species='dog', context='', question='Ayuda'))
     assert len(result['sources']) == 1
 
