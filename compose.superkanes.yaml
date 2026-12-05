@@ -1,0 +1,28 @@
+services:
+  clinical-assistant:
+    build:
+      context: .
+      dockerfile: Dockerfile.superkanes
+    ports:
+      - "127.0.0.1:8001:8001"
+    environment:
+      CLINICAL_AUTH_MODE: superkanes
+      SUPERKANES_API_URL: ${SUPERKANES_API_URL:?Define la URL HTTPS del backend con /api/v1}
+      AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:?Define el endpoint del modelo}
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:?Define la clave del modelo}
+      CHAT_DEPLOYMENT: ${CHAT_DEPLOYMENT:-chat}
+      EMBEDDINGS_DEPLOYMENT: ${EMBEDDINGS_DEPLOYMENT:-embeddings}
+      REASONING_EFFORT: ${REASONING_EFFORT:-minimal}
+      CLINICAL_MIN_SIMILARITY: ${CLINICAL_MIN_SIMILARITY:-0.35}
+      CLINICAL_TOP_K: ${CLINICAL_TOP_K:-6}
+      LANGSMITH_TRACING: "false"
+      LOG_PROMPTS: "0"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/readyz', timeout=10)"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+

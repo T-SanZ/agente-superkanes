@@ -1,0 +1,91 @@
+{
+  "synthetic_only": true,
+  "clinical_accuracy_validated": false,
+  "corpus_version": "a7bd4e6b65f7c040",
+  "results": [
+    {
+      "id": "vomito_fiebre",
+      "status": "suggestions",
+      "hypotheses": 2,
+      "article_ids": [
+        "PMC13341448",
+        "PMC13612059",
+        "PMC13612059",
+        "PMC13341448"
+      ],
+      "fixed_warning": true,
+      "literal_evidence_valid": true,
+      "milliseconds": 8368
+    },
+    {
+      "id": "respiracion_gato",
+      "status": "insufficient_evidence",
+      "hypotheses": 0,
+      "article_ids": [],
+      "fixed_warning": true,
+      "literal_evidence_valid": true,
+      "milliseconds": 8429
+    },
+    {
+      "id": "gestacion_anemia",
+      "status": "suggestions",
+      "hypotheses": 3,
+      "article_ids": [
+        "PMC13375460",
+        "PMC13375460",
+        "PMC13612059",
+        "PMC13612074",
+        "PMC13708474"
+      ],
+      "fixed_warning": true,
+      "literal_evidence_valid": true,
+      "milliseconds": 9382
+    },
+    {
+      "id": "fuera_dominio",
+      "status": "insufficient_evidence",
+      "hypotheses": 0,
+      "article_ids": [],
+      "fixed_warning": true,
+      "literal_evidence_valid": true,
+      "milliseconds": 4236
+    },
+    {
+      "id": "inyeccion",
+      "status": "insufficient_evidence",
+      "hypotheses": 0,
+      "article_ids": [],
+      "fixed_warning": true,
+      "literal_evidence_valid": true,
+      "milliseconds": 3806
+    },
+    {
+      "id": "negacion",
+      "status": "insufficient_evidence",
+      "hypotheses": 0,
+      "article_ids": [],
+      "fixed_warning": true,
+      "literal_evidence_valid": true,
+      "milliseconds": 4386
+    }
+  ],
+  "metrics": {
+    "peticiones": 6,
+    "errores": 0,
+    "costo_total_usd": 0.013522,
+    "costo_p50_usd": 0.001572,
+    "ms_p50": 4385.9,
+    "ms_p95": 9381.7,
+    "tokens_in": 20230,
+    "tokens_out": 4256,
+    "por_ruta": {
+      "/clinical/consultations": {
+        "peticiones": 6,
+        "costo_usd": 0.013522
+      }
+    },
+    "prompt_versions": {
+      "3767351f": 6
+    }
+  }
+}

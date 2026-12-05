@@ -1,0 +1,8 @@
+[
+ {"pregunta": "¿Qué día es la sesión de tool calling?", "fuente": "plan-del-bootcamp.md"},
+ {"pregunta": "¿Qué significa el error 429?", "fuente": "faq-tecnica.md"},
+ {"pregunta": "¿Qué es el solapamiento entre chunks?", "fuente": "glosario.md"},
+ {"pregunta": "¿Puedo usar un PDF escaneado?", "fuente": "reglas-de-documentos.md"},
+ {"pregunta": "¿Cuánto cuesta indexar con text-embedding-3-small?", "fuente": "faq-tecnica.md"},
+ {"pregunta": "¿Cuándo se borran los datos de los participantes?", "fuente": "reglas-de-documentos.md"}
+]

@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Altura · Vuelos y paquetes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #1F4E8C; --sky-deep: #163A69; --sky-soft: #E7EEF8; --sun: #F2B134; --sun-deep: #9A6400; --sun-soft: #FDF3DC;
+    --ink: #13233D; --muted: #5A6880; --line: #DCE3EE; --mist: #F2F5F9; --white: #FFFFFF;
+    --teal: #127E72; --teal-soft: #E1F3F0; --danger: #B42318;
+    --display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+    --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --r-sm: 8px; --r-md: 14px; --r-lg: 22px;
+    --shadow: 0 1px 2px rgba(19,35,61,.06), 0 8px 24px rgba(19,35,61,.07);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--mist); color: var(--ink); font: 16px/1.55 var(--body); font-variant-numeric: tabular-nums; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  svg.i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- barra superior ---------- */
+  .nav { background: var(--sky-deep); color: #fff; }
+  .nav .in { max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 32px; }
+  .logo { display: flex; align-items: center; gap: 10px; font: 700 1.45rem/1 var(--display); letter-spacing: -0.02em; color: #fff; text-decoration: none; }
+  .logo svg { width: 30px; height: 30px; }
+  .nav nav { display: flex; gap: 6px; }
+  .nav nav button { background: none; border: 0; color: #C9D7EC; padding: 8px 12px; border-radius: var(--r-sm); font-weight: 500; }
+  .nav nav button[aria-current="true"] { color: #fff; background: rgba(255,255,255,.1); }
+  .nav .end { margin-left: auto; display: flex; gap: 14px; align-items: center; color: #C9D7EC; font-size: .9rem; }
+
+  /* ---------- buscador ---------- */
+  .hero { background: linear-gradient(180deg, var(--sky-deep) 0%, var(--sky) 100%); color: #fff; position: relative; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .14;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='240' viewBox='0 0 600 240'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1'%3E%3Cpath d='M0 200 Q150 120 300 170 T600 140'/%3E%3Cpath d='M0 220 Q150 150 300 195 T600 170'/%3E%3Cpath d='M0 180 Q150 90 300 145 T600 110'/%3E%3Cpath d='M0 160 Q150 60 300 120 T600 80'/%3E%3C/g%3E%3C/svg%3E") bottom right / 900px auto no-repeat; }
+  .hero .in { max-width: 1240px; margin: 0 auto; padding: 40px 24px 34px; position: relative; z-index: 1; }
+  .hero h1 { font: 700 clamp(2rem, 4.2vw, 3.1rem)/1.05 var(--display); letter-spacing: -0.03em; margin: 0 0 6px; max-width: 18ch; }
+  .hero p.lead { margin: 0 0 26px; color: #D5E1F2; font-size: 1.05rem; }
+
+  .tabs { display: inline-flex; gap: 4px; background: rgba(255,255,255,.12); padding: 4px; border-radius: 999px; margin-bottom: 14px; }
+  .tabs button { border: 0; background: none; color: #E4ECF7; padding: 8px 18px; border-radius: 999px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+  .tabs button[aria-selected="true"] { background: #fff; color: var(--sky-deep); }
+
+  form.search { background: var(--white); color: var(--ink); border-radius: var(--r-lg); box-shadow: 0 18px 40px rgba(8,24,52,.28);
+    display: grid; grid-template-columns: 1.2fr auto 1.2fr 1fr .8fr auto; align-items: stretch; padding: 8px; gap: 0; }
+  .field { padding: 10px 16px; border-right: 1px solid var(--line); display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+  .field label { font-size: .78rem; color: var(--muted); font-weight: 600; }
+  .field select, .field input { border: 0; background: transparent; padding: 2px 0 0; font-weight: 600; font-size: 1.02rem; width: 100%; outline: none; }
+  .field small { color: var(--muted); font-size: .8rem; }
+  .swap { align-self: center; margin: 0 -18px; z-index: 2; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; color: var(--sky); }
+  .swap:hover { background: var(--sky-soft); }
+  .go { border: 0; background: var(--sun); color: #3B2600; font-weight: 700; border-radius: var(--r-md); padding: 0 26px; margin-left: 8px; display: flex; align-items: center; gap: 8px; font-size: 1.02rem; }
+  .go:hover { background: #F5BD4F; }
+  .go:disabled { opacity: .6; cursor: progress; }
+  form.search.pq .only-v { display: none; }
+  form.search.pq { grid-template-columns: 1.4fr 1fr 1fr auto; }
+
+  /* ---------- cuerpo ---------- */
+  .page { max-width: 1240px; margin: 0 auto; padding: 28px 24px 60px; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 28px; align-items: start; }
+
+  .results-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 0 14px; flex-wrap: wrap; }
+  .results-head h2 { font: 700 1.5rem/1.2 var(--display); margin: 0; letter-spacing: -0.02em; }
+  .results-head p { margin: 0; color: var(--muted); }
+  .notice { display: flex; gap: 10px; align-items: flex-start; background: var(--sun-soft); color: #6B4700; border-radius: var(--r-md); padding: 12px 16px; margin-bottom: 14px; font-size: .95rem; }
+  .notice.err { background: #FDECEA; color: var(--danger); }
+
+  .flight { background: var(--white); border-radius: var(--r-md); box-shadow: var(--shadow); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); margin-bottom: 14px; overflow: hidden; }
+  .leg { padding: 20px 22px; display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; align-content: center; border-right: 1px dashed var(--line); }
+  .leg .t { font: 700 1.6rem/1 var(--display); letter-spacing: -0.02em; }
+  .leg .c { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+  .track { text-align: center; color: var(--muted); font-size: .82rem; }
+  .track .line { height: 2px; background: var(--line); margin: 6px 0; position: relative; }
+  .track .line::after { content: ""; position: absolute; right: -2px; top: -4px; border: 5px solid transparent; border-left-color: var(--line); }
+  .track .stop { position: absolute; left: 50%; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid var(--sun-deep); transform: translateX(-50%); }
+  .leg .meta { grid-column: 1 / -1; display: flex; gap: 14px; color: var(--muted); font-size: .85rem; flex-wrap: wrap; }
+  .leg .meta b { color: var(--ink); font-weight: 600; }
+  .seats { color: var(--danger); }
+  .fares { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .fare { border: 0; background: none; text-align: left; padding: 18px 18px 16px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; transition: background .15s ease; }
+  .fare:first-child { border-left: 0; }
+  .fare:hover { background: var(--sky-soft); }
+  .fare .n { font-weight: 700; color: var(--sky); }
+  .fare .p { font: 700 1.2rem/1.1 var(--display); white-space: nowrap; }
+  .fare .p small, .pq-foot .p small { font: 600 .72rem var(--body); color: var(--muted); margin-right: 3px; }
+  .badge { align-self: flex-start; font-size: .72rem; background: var(--teal-soft); color: var(--teal); padding: 2px 8px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+  .fare .tot { color: var(--muted); font-size: .8rem; }
+  .fare .inc { color: var(--muted); font-size: .8rem; line-height: 1.35; margin-top: 2px; }
+  .fare .pick { margin-top: 8px; font-weight: 600; color: var(--sky); font-size: .88rem; }
+  .fare.cheap .p { color: var(--teal); }
+
+  .grid-pq { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .pq-card { background: var(--white); border-radius: var(--r-md); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
+  .pq-art { height: 120px; position: relative; color: #fff; padding: 14px 16px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .pq-art::before { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,.28), transparent 55%); }
+  .pq-art .dest { font: 700 1.6rem/1 var(--display); letter-spacing: -0.02em; position: relative; }
+  .pq-art .code { position: relative; font-size: .85rem; opacity: .9; }
+  .pq-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .pq-body h3 { margin: 0; font-size: 1.05rem; }
+  .pq-body .h { color: var(--muted); font-size: .88rem; }
+  .pq-body ul { margin: 0; padding: 0; list-style: none; font-size: .88rem; display: grid; gap: 4px; }
+  .pq-body li { display: flex; gap: 8px; }
+  .pq-body li svg { width: 16px; height: 16px; color: var(--teal); margin-top: 3px; }
+  .pq-foot { display: flex; justify-content: space-between; align-items: flex-end; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); }
+  .pq-foot .p { font: 700 1.25rem/1.1 var(--display); }
+  .pq-foot > div > small { display: block; color: var(--muted); font-size: .8rem; }
+  .btn { border: 1px solid var(--sky); background: #fff; color: var(--sky); border-radius: var(--r-sm); padding: 8px 14px; font-weight: 600; }
+  .btn:hover { background: var(--sky-soft); }
+  .btn.solid { background: var(--sky); color: #fff; }
+
+  .skeleton { background: linear-gradient(90deg, #E9EEF5 0%, #F5F8FB 50%, #E9EEF5 100%); background-size: 200% 100%; animation: sh 1.2s ease-in-out infinite; border-radius: var(--r-md); height: 132px; margin-bottom: 14px; }
+  @keyframes sh { from { background-position: 100% 0 } to { background-position: -100% 0 } }
+
+  .inspire h2 { font: 700 1.5rem/1.2 var(--display); margin: 0 0 4px; letter-spacing: -0.02em; }
+  .inspire p { margin: 0 0 16px; color: var(--muted); }
+  .dests { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+  .dest-tile { border: 0; border-radius: var(--r-md); color: #fff; text-align: left; padding: 14px; height: 120px; display: flex; flex-direction: column; justify-content: flex-end; position: relative; overflow: hidden; transition: transform .15s ease; }
+  .dest-tile:hover { transform: translateY(-2px); }
+  .dest-tile::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(0,0,0,.28)); }
+  .dest-tile b, .dest-tile span { position: relative; }
+  .dest-tile b { font: 700 1.2rem/1.1 var(--display); }
+  .dest-tile span { font-size: .85rem; opacity: .95; }
+
+  /* ---------- asesor ---------- */
+  .advisor { position: sticky; top: 16px; background: var(--white); border-radius: var(--r-lg); box-shadow: var(--shadow); display: flex; flex-direction: column; height: calc(100vh - 32px); max-height: 760px; min-height: 480px; overflow: hidden; }
+  .adv-head { padding: 16px 18px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: center; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--sky); color: #fff; display: grid; place-items: center; font: 700 1rem var(--display); position: relative; flex: none; }
+  .avatar::after { content: ""; position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: #2FB67C; border: 2px solid #fff; }
+  .adv-head b { display: block; }
+  .adv-head span { color: var(--muted); font-size: .85rem; }
+  .adv-head .reset { margin-left: auto; white-space: nowrap; background: none; border: 0; color: var(--sky); font-weight: 600; font-size: .88rem; }
+  .msgs { flex: 1; overflow-y: auto; padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 12px; }
+  .m { max-width: 88%; padding: 10px 14px; border-radius: 16px; font-size: .95rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .m.u { align-self: flex-end; background: var(--sky); color: #fff; border-bottom-right-radius: 4px; }
+  .m.a { align-self: flex-start; background: var(--mist); border-bottom-left-radius: 4px; }
+  .m.a.err { background: #FDECEA; color: var(--danger); }
+  .m.a sup { color: var(--teal); font-weight: 700; cursor: help; }
+  .cites { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; white-space: normal; }
+  .cite { font-size: .78rem; background: var(--teal-soft); color: var(--teal); padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+  .tech { margin-top: 8px; white-space: normal; font-size: .78rem; color: var(--muted); }
+  .tech summary { cursor: pointer; list-style: none; display: inline-flex; gap: 4px; align-items: center; }
+  .tech summary::-webkit-details-marker { display: none; }
+  .tech dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 6px 0 0; }
+  .tech dt { color: var(--muted); } .tech dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+  .typing { align-self: flex-start; background: var(--mist); border-radius: 16px; padding: 12px 16px; display: flex; gap: 5px; }
+  .typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: b 1s infinite ease-in-out; }
+  .typing i:nth-child(2) { animation-delay: .15s } .typing i:nth-child(3) { animation-delay: .3s }
+  @keyframes b { 0%, 80%, 100% { opacity: .3; transform: translateY(0) } 40% { opacity: 1; transform: translateY(-3px) } }
+  .quick { display: flex; gap: 6px; flex-wrap: wrap; padding: 4px 16px 10px; }
+  .quick button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font-size: .84rem; color: var(--ink); }
+  .quick button:hover { border-color: var(--sky); color: var(--sky); }
+  form.chat { border-top: 1px solid var(--line); padding: 12px; display: flex; gap: 8px; }
+  form.chat input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 999px; padding: 11px 16px; background: var(--mist); }
+  form.chat input:focus { outline: none; border-color: var(--sky); background: #fff; }
+  form.chat button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--sky); color: #fff; display: grid; place-items: center; flex: none; }
+  form.chat button:disabled { opacity: .5; }
+
+  footer { max-width: 1240px; margin: 0 auto; padding: 0 24px 40px; color: var(--muted); font-size: .85rem; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  footer button { background: none; border: 0; color: var(--sky); font-weight: 600; padding: 0; }
+
+  /* ---------- panel técnico ---------- */
+  dialog { border: 0; border-radius: var(--r-lg); padding: 0; width: min(560px, 92vw); box-shadow: 0 30px 60px rgba(8,24,52,.35); color: var(--ink); }
+  dialog::backdrop { background: rgba(10,22,42,.5); }
+  .dlg { padding: 22px 24px 24px; }
+  .dlg h2 { font: 700 1.3rem var(--display); margin: 0 0 4px; }
+  .dlg > p { margin: 0 0 16px; color: var(--muted); font-size: .92rem; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .kpi { background: var(--mist); border-radius: var(--r-md); padding: 12px; }
+  .kpi b { display: block; font: 700 1.25rem var(--display); }
+  .kpi span { color: var(--muted); font-size: .8rem; }
+  .dlg dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0 0 16px; font-size: .92rem; }
+  .dlg dt { color: var(--muted); } .dlg dd { margin: 0; font-weight: 600; text-align: right; }
+  .dlg ul { margin: 0; padding-left: 1.1em; color: var(--muted); font-size: .9rem; }
+  .x { position: absolute; top: 14px; right: 14px; background: none; border: 0; color: var(--muted); width: 36px; height: 36px; border-radius: 50%; }
+  .x:hover { background: var(--mist); }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0; background: var(--ink); color: #fff; padding: 12px 18px; border-radius: var(--r-md); transition: .2s ease; pointer-events: none; z-index: 50; max-width: 90vw; }
+  .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 1080px) {
+    .page { grid-template-columns: 1fr; }
+    .advisor { position: static; height: 620px; }
+    form.search, form.search.pq { grid-template-columns: 1fr 1fr; }
+    .swap { display: none; }
+    .field { border-right: 0; border-bottom: 1px solid var(--line); }
+    .go { grid-column: 1 / -1; margin: 8px 0 0; padding: 14px; justify-content: center; }
+    .flight { grid-template-columns: 1fr; }
+    .leg { border-right: 0; border-bottom: 1px dashed var(--line); }
+  }
+  @media (max-width: 560px) {
+    .nav nav { display: none; }
+    .fares { grid-template-columns: 1fr; }
+    .fare { border-left: 0; border-top: 1px solid var(--line); }
+    .kpis { grid-template-columns: 1fr 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h13l-4-4M17 17H4l4 4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-suitcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+</svg>
+
+<header class="nav">
+  <div class="in">
+    <a class="logo" href="/" aria-label="Altura, inicio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#F2B134"/><path d="M5 22 13 11l5 6 3-3 6 8z" fill="#163A69"/></svg>
+      Altura
+    </a>
+    <nav aria-label="Principal">
+      <button type="button" data-tab="vuelos" aria-current="true">Vuelos</button>
+      <button type="button" data-tab="paquetes" aria-current="false">Paquetes</button>
+    </nav>
+    <div class="end"><span>COP · Español</span></div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="in">
+    <h1>¿A dónde quieres volar?</h1>
+    <p class="lead">Vuelos y paquetes desde Colombia, con un asesor que te acompaña en cada paso.</p>
+    <div class="tabs" role="tablist" aria-label="Tipo de búsqueda">
+      <button type="button" role="tab" data-tab="vuelos" aria-selected="true"><svg class="i"><use href="#i-plane"/></svg>Vuelos</button>
+      <button type="button" role="tab" data-tab="paquetes" aria-selected="false"><svg class="i"><use href="#i-suitcase"/></svg>Paquetes</button>
+    </div>
+    <form class="search" id="search">
+      <div class="field only-v"><label for="from">Origen</label><select id="from"></select></div>
+      <button type="button" class="swap only-v" id="swap" aria-label="Intercambiar origen y destino"><svg class="i"><use href="#i-swap"/></svg></button>
+      <div class="field"><label for="to">Destino</label><select id="to"></select></div>
+      <div class="field only-v"><label for="date">Ida</label><input id="date" type="date" required></div>
+      <div class="field only-pq" hidden><label for="budget">Presupuesto por persona</label>
+        <select id="budget"><option value="">Sin límite</option><option value="1500000">Hasta COP 1.500.000</option><option value="3000000">Hasta COP 3.000.000</option><option value="6000000">Hasta COP 6.000.000</option></select></div>
+      <div class="field"><label for="pax">Viajeros</label><select id="pax"></select></div>
+      <button class="go" id="go" type="submit"><svg class="i"><use href="#i-search"/></svg><span>Buscar vuelos</span></button>
+    </form>
+  </div>
+</section>
+
+<main class="page">
+  <section id="results" aria-live="polite">
+    <div class="inspire" id="inspire">
+      <h2>Inspírate para tu próximo viaje</h2>
+      <p>Paquetes con vuelo, hotel y experiencias incluidas. Elige un destino para ver las opciones.</p>
+      <div class="dests" id="dests"></div>
+    </div>
+  </section>
+
+  <aside class="advisor" aria-label="Asesor de viajes">
+    <div class="adv-head">
+      <div class="avatar" aria-hidden="true">A</div>
+      <div><b>Asesor Altura</b><span>Vuelos, paquetes, equipaje y cambios</span></div>
+      <button type="button" class="reset" id="reset">Nueva consulta</button>
+    </div>
+    <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
+    <div class="quick" id="quick"></div>
+    <form class="chat" id="chat">
+      <label for="q" class="sr">Escribe tu consulta</label>
+      <input id="q" autocomplete="off" maxlength="1000" placeholder="Escribe tu consulta">
+      <button id="send" type="submit" aria-label="Enviar"><svg class="i"><use href="#i-send"/></svg></button>
+    </form>
+  </aside>
+</main>
+
+<footer>
+  <span>Altura es una marca de demostración del bootcamp de Lumen Innovations. Vuelos, precios y políticas son simulados.</span>
+  <button type="button" id="open-tech">Panel técnico</button>
+</footer>
+
+<dialog id="tech" aria-labelledby="tech-title">
+  <div class="dlg">
+    <button class="x" type="button" id="close-tech" aria-label="Cerrar"><svg class="i"><use href="#i-close"/></svg></button>
+    <h2 id="tech-title">Panel técnico</h2>
+    <p>Lo que mide el servicio en esta sesión. Cada consulta también queda como traza en LangSmith (proyecto altura-viajes).</p>
+    <div class="kpis">
+      <div class="kpi"><b id="k-p50">—</b><span>costo típico por consulta</span></div>
+      <div class="kpi"><b id="k-ms">—</b><span>tiempo típico</span></div>
+      <div class="kpi"><b id="k-n">0</b><span>consultas</span></div>
+    </div>
+    <dl>
+      <dt>Estado del modelo</dt><dd id="t-model">—</dd>
+      <dt>Base de conocimiento</dt><dd id="t-store">—</dd>
+      <dt>Costo total</dt><dd id="t-total">—</dd>
+      <dt>Peor 5 % de tiempo</dt><dd id="t-p95">—</dd>
+      <dt>Tokens (entrada + salida)</dt><dd id="t-tok">—</dd>
+    </dl>
+    <ul>
+      <li>gpt-5-mini en Azure OpenAI, con herramientas: buscar_vuelos, buscar_paquetes, festivos de Colombia y búsqueda en documentos</li>
+      <li>Políticas y destinos en Chroma (RAG con citas) · memoria por conversación con LangGraph</li>
+      <li>Defensas contra inyección de prompt · costo y traza por petición · Azure Container Apps sin root</li>
+    </ul>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const CIUDADES = { BOG: "Bogotá", MDE: "Medellín", CLO: "Cali", CTG: "Cartagena", SMR: "Santa Marta", ADZ: "San Andrés", PEI: "Pereira", BAQ: "Barranquilla", LIM: "Lima", CUZ: "Cusco", CUN: "Cancún", PTY: "Ciudad de Panamá", MIA: "Miami", MAD: "Madrid" };
+const INSPIRA = [["Cartagena", "CTG", "#E8A33D", "4 noches desde COP 2.190.000"], ["San Andrés", "ADZ", "#1C9AA8", "Todo incluido"], ["Santa Marta", "SMR", "#3F8F5A", "Tayrona y Sierra Nevada"],
+  ["Eje Cafetero", "PEI", "#6B8E3A", "Desde COP 1.290.000"], ["Cusco", "CUZ", "#8A5A9E", "Machu Picchu"], ["Cancún", "CUN", "#2F7FD8", "Riviera Maya"], ["Medellín", "MDE", "#C4573A", "Comuna 13 y Guatapé"], ["Madrid", "MAD", "#B33A3A", "Con Toledo"]];
+const QUICK = ["¿Qué equipaje incluye cada tarifa?", "¿Cuánto cuesta cambiar mi vuelo?", "Paquetes de playa por menos de 3 millones", "¿Qué festivos hay en diciembre?"];
+const $ = (id) => document.getElementById(id);
+const cop = (n) => "COP " + Math.round(n).toLocaleString("es-CO");
+const copHTML = (n) => `<small>COP</small>${Math.round(n).toLocaleString("es-CO")}`;
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fechaLarga = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("es-CO", { weekday: "short", day: "numeric", month: "short" });
+const dur = (m) => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min`;
+let tab = "vuelos", threadId = null, busy = false;
+
+/* ---------- formulario ---------- */
+for (const [code, name] of Object.entries(CIUDADES)) {
+  $("from").add(new Option(`${name} (${code})`, code));
+  $("to").add(new Option(`${name} (${code})`, code));
+}
+$("from").value = "BOG"; $("to").value = "CTG";
+for (let i = 1; i <= 9; i++) $("pax").add(new Option(`${i} ${i === 1 ? "adulto" : "adultos"}`, i));
+$("pax").value = "2";
+const d = new Date(); d.setDate(d.getDate() + 21);
+$("date").value = d.toISOString().slice(0, 10); $("date").min = new Date().toISOString().slice(0, 10);
+$("swap").onclick = () => { const a = $("from").value; $("from").value = $("to").value; $("to").value = a; };
+
+function setTab(t) {
+  tab = t;
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute(b.getAttribute("role") === "tab" ? "aria-selected" : "aria-current", String(b.dataset.tab === t)));
+  $("search").classList.toggle("pq", t === "paquetes");
+  document.querySelectorAll(".only-pq").forEach(e => e.hidden = t !== "paquetes");
+  $("go").querySelector("span").textContent = t === "paquetes" ? "Buscar paquetes" : "Buscar vuelos";
+  $("date").required = t === "vuelos";
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+$("search").onsubmit = (e) => {
+  e.preventDefault();
+  const to = $("to").value, pax = $("pax").value;
+  if (tab === "vuelos") {
+    if ($("from").value === to) return toast("Elige un destino distinto del origen.");
+    ask(`Busco vuelos de ${CIUDADES[$("from").value]} (${$("from").value}) a ${CIUDADES[to]} (${to}) el ${$("date").value} para ${pax} ${pax === "1" ? "persona" : "personas"}.`);
+  } else {
+    const b = $("budget").value;
+    ask(`Busco paquetes a ${CIUDADES[to]} para ${pax} ${pax === "1" ? "viajero" : "viajeros"}${b ? `, máximo ${cop(+b)} por persona` : ""}.`);
+  }
+};
+
+/* ---------- inspiración ---------- */
+INSPIRA.forEach(([name, code, color, sub]) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "dest-tile"; b.style.background = color;
+  b.innerHTML = `<b>${esc(name)}</b><span>${esc(sub)}</span>`;
+  b.onclick = () => { setTab("paquetes"); $("to").value = code; ask(`Muéstrame paquetes a ${name}.`); };
+  $("dests").appendChild(b);
+});
+
+/* ---------- resultados ---------- */
+function skeleton() {
+  $("results").innerHTML = `<div class="results-head"><h2>Buscando las mejores opciones…</h2></div>` + '<div class="skeleton"></div>'.repeat(3);
+}
+function renderVuelos(r) {
+  const head = `<div class="results-head"><h2>${esc(r.origen_ciudad)} → ${esc(r.destino_ciudad)}</h2><p>${fechaLarga(r.fecha)} · ${r.pasajeros} ${r.pasajeros === 1 ? "pasajero" : "pasajeros"} · ${r.vuelos.length} vuelos</p></div>`;
+  const temp = r.temporada_alta ? `<div class="notice"><svg class="i"><use href="#i-info"/></svg><span>Fecha de temporada alta: los cupos se agotan rápido y las tarifas suben cerca del viaje.</span></div>` : "";
+  const minimo = Math.min(...r.vuelos.map(v => v.tarifas[0].precio_por_persona));
+  const cards = r.vuelos.map(v => `
+    <article class="flight">
+      <div class="leg">
+        <div><div class="t">${esc(v.sale)}</div><div class="c">${esc(r.origen)}</div></div>
+        <div class="track">${dur(v.duracion_min)}<div class="line">${v.escalas ? '<span class="stop"></span>' : ""}</div>${v.escalas ? `1 escala en ${esc(v.via)}` : "Directo"}</div>
+        <div style="text-align:right"><div class="t">${esc(v.llega)}</div><div class="c">${esc(r.destino)}</div></div>
+        <div class="meta"><span>Vuelo <b>${esc(v.vuelo)}</b></span>${v.sillas_libres <= 4 ? `<span class="seats">Quedan ${v.sillas_libres} sillas</span>` : `<span>${v.sillas_libres} sillas disponibles</span>`}</div>
+      </div>
+      <div class="fares">${v.tarifas.map((t, i) => `
+        <button type="button" class="fare ${i === 0 && t.precio_por_persona === minimo ? "cheap" : ""}" data-pick="${esc(v.vuelo)}|${esc(t.nombre)}|${t.total}">
+          ${i === 0 && t.precio_por_persona === minimo ? '<span class="badge">Más barata</span>' : ""}<span class="n">${esc(t.nombre)}</span><span class="p">${copHTML(t.precio_por_persona)}</span>
+          <span class="tot">por persona · total ${cop(t.total)}</span><span class="inc">${esc(t.incluye)}</span><span class="pick">Elegir</span>
+        </button>`).join("")}</div>
+    </article>`).join("");
+  $("results").innerHTML = head + temp + cards;
+  $("results").querySelectorAll("[data-pick]").forEach(b => b.onclick = () => {
+    const [vuelo, tarifa, total] = b.dataset.pick.split("|");
+    ask(`Quiero el vuelo ${vuelo} en tarifa ${tarifa} (total ${cop(+total)}). ¿Qué incluye y cómo sigo?`);
+  });
+}
+function renderPaquetes(r) {
+  if (!r.paquetes.length) {
+    $("results").innerHTML = `<div class="results-head"><h2>No encontramos paquetes con esos filtros</h2></div><div class="notice"><svg class="i"><use href="#i-info"/></svg><span>Prueba con otro destino o sube el presupuesto. El asesor también puede sugerirte opciones.</span></div>`;
+    return;
+  }
+  const cards = r.paquetes.map(p => `
+    <article class="pq-card">
+      <div class="pq-art" style="background:${esc(p.color)}"><span class="dest">${esc(p.destino)}</span><span class="code">${p.noches} noches · ${esc(p.iata)}</span></div>
+      <div class="pq-body">
+        <h3>${esc(p.nombre)}</h3><span class="h">${esc(p.hotel)}</span>
+        <ul>${p.incluye.map(x => `<li><svg class="i"><use href="#i-check"/></svg>${esc(x)}</li>`).join("")}</ul>
+        <div class="pq-foot"><div><span class="p">${copHTML(p.precio_por_persona)}</span><small>por persona · total ${cop(p.total)}</small></div>
+          <button type="button" class="btn" data-pq="${esc(p.nombre)}">Lo quiero</button></div>
+      </div>
+    </article>`).join("");
+  $("results").innerHTML = `<div class="results-head"><h2>Paquetes para ti</h2><p>${r.paquetes.length} ${r.paquetes.length === 1 ? "opción" : "opciones"} · ${r.viajeros} ${r.viajeros === 1 ? "viajero" : "viajeros"}</p></div><div class="grid-pq">${cards}</div>`;
+  $("results").querySelectorAll("[data-pq]").forEach(b => b.onclick = () => ask(`Me interesa el paquete «${b.dataset.pq}». ¿Qué fechas me recomiendas y qué debo tener en cuenta?`));
+}
+function renderResultados(pasos) {
+  for (const p of [...(pasos || [])].reverse()) {
+    let r; try { r = JSON.parse(p.resultado); } catch { continue; }
+    if (r && r.error) { $("results").insertAdjacentHTML("afterbegin", `<div class="notice err"><svg class="i"><use href="#i-info"/></svg><span>${esc(r.error)}</span></div>`); return true; }
+    if (p.herramienta === "buscar_vuelos" && r.vuelos) { renderVuelos(r); return true; }
+    if (p.herramienta === "buscar_paquetes" && r.paquetes) { renderPaquetes(r); return true; }
+  }
+  return false;
+}
+
+/* ---------- asesor ---------- */
+function bubble(cls, html) {
+  const el = document.createElement("div");
+  el.className = "m " + cls; el.innerHTML = html;
+  $("msgs").appendChild(el); $("msgs").scrollTop = $("msgs").scrollHeight;
+  return el;
+}
+function welcome() {
+  $("msgs").innerHTML = "";
+  bubble("a", "¡Hola! Soy tu asesor de Altura. Puedo buscarte vuelos y paquetes, y resolver dudas de equipaje, cambios o tu destino. ¿A dónde te gustaría ir?");
+}
+QUICK.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => ask(t); $("quick").appendChild(b); });
+
+async function ask(text) {
+  text = text.trim();
+  if (busy || !text) return;
+  busy = true; $("send").disabled = true; $("go").disabled = true; $("q").value = "";
+  bubble("u", esc(text));
+  const typing = document.createElement("div");
+  typing.className = "typing"; typing.setAttribute("aria-label", "El asesor está escribiendo");
+  typing.innerHTML = "<i></i><i></i><i></i>";
+  $("msgs").appendChild(typing); $("msgs").scrollTop = $("msgs").scrollHeight;
+  const buscando = /vuelo|paquete/i.test(text) && /busco|muéstrame|paquetes a|vuelos de|playa/i.test(text);
+  if (buscando) skeleton();
+  const t0 = performance.now();
+  try {
+    const r = await fetch("/agent", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(threadId ? { question: text, thread_id: threadId } : { question: text }) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(r.status === 503 ? "El servicio está iniciando. Intenta de nuevo en unos segundos." : r.status === 422 ? "Escribe una consulta de máximo 1000 caracteres." : `No pudimos responder (error ${r.status}). Intenta de nuevo.`);
+    threadId = data.thread_id || threadId;
+    const pintado = renderResultados(data.pasos);
+    if (buscando && !pintado) restoreInspire();
+    typing.remove();
+    let html = esc(data.answer || "").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\[(\d+)\]/g, '<sup title="Fuente $1">[$1]</sup>');
+    const docs = (data.pasos || []).filter(p => p.herramienta === "buscar_documentos").flatMap(p => { try { return JSON.parse(p.resultado); } catch { return []; } });
+    const fuentes = [...new Set((Array.isArray(docs) ? docs : []).map(x => (x.fuente || x.source || x.citation || "").replace(/\.md.*$/, "").replace(/-/g, " ")).filter(Boolean))];
+    if (fuentes.length && /\[\d+\]/.test(data.answer || "")) html += `<div class="cites">${fuentes.map(f => `<span class="cite">${esc(f)}</span>`).join("")}</div>`;
+    const ms = Math.round(performance.now() - t0);
+    const tr = data.traza || {};
+    html += `<details class="tech"><summary>Detalles técnicos</summary><dl>
+      <dt>Costo</dt><dd>US$ ${Number(r.headers.get("X-Cost-USD") || 0).toFixed(6)}</dd>
+      <dt>Tokens</dt><dd>${esc(r.headers.get("X-Tokens") || "—")}</dd>
+      <dt>Tiempo</dt><dd>${(ms / 1000).toFixed(1)} s (modelo ${((tr.ms_modelo || 0) / 1000).toFixed(1)} s, ${(tr.llamadas || []).length} llamadas)</dd>
+      <dt>Herramientas</dt><dd>${esc((data.tools_used || []).join(", ") || "ninguna")}</dd>
+      <dt>Petición</dt><dd>${esc(r.headers.get("X-Request-ID") || "")}</dd></dl></details>`;
+    bubble("a", html);
+  } catch (e) {
+    typing.remove();
+    if (buscando) restoreInspire();
+    bubble("a err", esc(e.message.startsWith("Failed") ? "Sin conexión con el servicio. Revisa tu red e intenta de nuevo." : e.message));
+  } finally {
+    busy = false; $("send").disabled = false; $("go").disabled = false;
+  }
+}
+let inspireHTML = $("results").innerHTML;
+function restoreInspire() { $("results").innerHTML = inspireHTML; bindTiles(); }
+$("chat").onsubmit = (e) => { e.preventDefault(); ask($("q").value); };
+$("reset").onclick = () => { threadId = null; welcome(); $("results").innerHTML = inspireHTML; bindTiles(); };
+function bindTiles() {
+  $("results").querySelectorAll(".dest-tile").forEach((b, i) => { const [name, code] = INSPIRA[i]; b.onclick = () => { setTab("paquetes"); $("to").value = code; ask(`Muéstrame paquetes a ${name}.`); }; });
+}
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 3500); }
+
+/* ---------- panel técnico ---------- */
+$("open-tech").onclick = async () => {
+  $("tech").showModal();
+  try {
+    const [h, m] = await Promise.all([fetch("/healthz?deep=true").then(r => r.json()), fetch("/metrics").then(r => r.json())]);
+    $("t-model").textContent = h.model === "ok" ? "Respondiendo" : String(h.model || "Sin respuesta");
+    $("t-store").textContent = `${h.store === "chroma" ? "Chroma" : h.store} · ${h.chunks ?? "—"} fragmentos`;
+    $("k-n").textContent = m.peticiones;
+    $("k-p50").textContent = m.costo_p50_usd != null ? "US$ " + m.costo_p50_usd.toFixed(5) : "—";
+    $("k-ms").textContent = m.ms_p50 != null ? (m.ms_p50 / 1000).toFixed(1) + " s" : "—";
+    $("t-total").textContent = "US$ " + (m.costo_total_usd || 0).toFixed(5);
+    $("t-p95").textContent = m.ms_p95 != null ? (m.ms_p95 / 1000).toFixed(1) + " s" : "—";
+    $("t-tok").textContent = `${m.tokens_in} + ${m.tokens_out}`;
+  } catch { $("t-model").textContent = "Sin conexión"; }
+};
+$("close-tech").onclick = () => $("tech").close();
+
+setTab("vuelos"); welcome(); bindTiles();
+</script>
+</body>
+</html>

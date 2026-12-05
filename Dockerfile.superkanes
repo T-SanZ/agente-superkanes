@@ -1,0 +1,21 @@
+FROM python:3.11-slim AS build
+ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+RUN python -m venv /opt/venv
+COPY requirements.txt /tmp/requirements.txt
+RUN /opt/venv/bin/pip install -r /tmp/requirements.txt
+
+FROM python:3.11-slim
+ENV PATH=/opt/venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=8001 CLINICAL_AUTH_MODE=superkanes CLINICAL_INDEX_DIR=/srv/data/clinical-index LANGSMITH_TRACING=false LOG_PROMPTS=0
+RUN useradd --create-home --uid 10001 app
+WORKDIR /srv
+COPY --from=build /opt/venv /opt/venv
+COPY agent ./agent
+COPY rag ./rag
+COPY obs ./obs
+COPY clinical ./clinical
+# Exclusivamente índice público; nunca datos aportados ni .env ni base de Superkanes.
+COPY --chown=app:app data/clinical-index ./data/clinical-index
+USER app
+EXPOSE 8001
+CMD ["python", "-m", "clinical.run"]
+

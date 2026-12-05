@@ -1,0 +1,15 @@
+# Versiones fijadas para todo el bootcamp. No las cambies sin avisar al instructor.
+openai==2.54.0
+python-dotenv==1.2.4
+fastapi==0.162.2
+uvicorn[standard]==0.54.0
+httpx==0.28.1
+pydantic==2.14.3
+pypdf==6.17.0
+# Sesión 5 · grafo con memoria
+langgraph==1.2.23
+langgraph-checkpoint-sqlite==3.1.3
+# Sesión 8 EXTRA · trazas en LangSmith (ya venía instalado con langgraph; lo fijamos)
+langsmith==0.16.0
+# Sesión 7 · base vectorial de verdad (Chroma). Pesa ~ en la instalación: si falla en Windows, usa Codespaces
+chromadb==1.5.9

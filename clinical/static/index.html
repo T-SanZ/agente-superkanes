@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Superkanes · Apoyo clínico</title><link rel="stylesheet" href="/static/style.css"><script src="/static/app.js" defer></script></head>
+<body><main><header><span class="brand">SUPERKANES</span><span id="mode" class="tag">Bibliografía veterinaria</span><h1>Explore posibilidades.<br>Conserve el criterio clínico.</h1><p>Compare los datos del caso con publicaciones de perros y gatos. Cada posibilidad debe mostrar su evidencia.</p></header>
+<aside class="notice"><strong>Apoyo exploratorio, no diagnóstico.</strong> El corpus contiene casos publicados pendientes de revisión veterinaria. Una semejanza no confirma una enfermedad. No ofrece tratamientos ni dosis.</aside>
+<section id="login" hidden><h2>Acceso profesional</h2><form id="login-form"><label>Correo<input id="email" type="email" autocomplete="username" required></label><label>Contraseña<input id="password" type="password" autocomplete="current-password" required></label><button>Iniciar sesión</button></form></section>
+<div id="session" hidden><label>Organización<select id="organization"></select></label><button id="logout" class="secondary" type="button">Cerrar sesión</button></div>
+<form id="case-form"><h2>Datos del caso</h2><p class="help">Escriba solo información clínica pertinente. Evite nombres de personas, contactos y otros identificadores. El caso no se conserva al cerrar esta página.</p>
+<div class="columns"><label>Especie<select id="species" required><option value="dog">Perro</option><option value="cat">Gato</option></select></label><label>Edad (opcional)<input id="age" maxlength="100" placeholder="Ej. adulto, 4 años"></label><label>Evolución (opcional)<input id="duration" maxlength="200" placeholder="Ej. desde hace 24 horas"></label></div>
+<label>Signos y hallazgos observados<textarea id="signs" required minlength="10" maxlength="2000" rows="4" placeholder="Describa síntomas, hallazgos y negativos relevantes, sin asumir un diagnóstico."></textarea></label>
+<label>Antecedentes y pruebas disponibles (opcional)<textarea id="history" maxlength="2000" rows="3" placeholder="Incluya los resultados disponibles y los datos que todavía no conoce."></textarea></label>
+<div class="actions"><button id="submit">Consultar bibliografía</button><button id="clear" type="button" class="secondary">Limpiar caso</button></div></form>
+<p id="status" role="status" aria-live="polite"></p><section id="result" aria-label="Resultado de la consulta" tabindex="-1" hidden></section>
+<footer>Las propuestas son hipótesis, no certezas. La decisión corresponde al profesional tratante. No consulta historias privadas de Superkanes.</footer></main></body></html>
+

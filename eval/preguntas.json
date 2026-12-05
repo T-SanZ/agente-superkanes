@@ -1,0 +1,17 @@
+[
+ {"id": "q01", "pregunta": "¿Qué día es la sesión de tool calling?", "fuente": "plan-del-bootcamp.md"},
+ {"id": "q02", "pregunta": "¿Qué significa el error 429?", "fuente": "faq-tecnica.md"},
+ {"id": "q03", "pregunta": "¿Qué es el solapamiento entre chunks?", "fuente": "glosario.md"},
+ {"id": "q04", "pregunta": "¿Puedo usar un PDF escaneado?", "fuente": "reglas-de-documentos.md"},
+ {"id": "q05", "pregunta": "¿Cuánto cuesta indexar con text-embedding-3-small?", "fuente": "faq-tecnica.md"},
+ {"id": "q06", "pregunta": "¿Cuándo se borran los datos de los participantes?", "fuente": "reglas-de-documentos.md"},
+ {"id": "q07", "pregunta": "¿Qué va en CHAT_DEPLOYMENT?", "fuente": "faq-tecnica.md"},
+ {"id": "q08", "pregunta": "¿Por qué gpt-5-mini no acepta temperature?", "fuente": "faq-tecnica.md"},
+ {"id": "q09", "pregunta": "¿Qué es la búsqueda híbrida?", "fuente": "glosario.md"},
+ {"id": "q10", "pregunta": "¿Cuántos documentos trae cada equipo?", "fuente": "reglas-de-documentos.md"},
+ {"id": "q11", "pregunta": "¿Qué se ve en la sesión 7?", "fuente": "plan-del-bootcamp.md"},
+ {"id": "q12", "pregunta": "¿Qué es la similitud coseno?", "fuente": "glosario.md"},
+ {"id": "q13", "pregunta": "¿Quién ganó el mundial de 2022?", "fuente": null},
+ {"id": "q14", "pregunta": "¿Cuál es el precio de la matrícula de la universidad?", "fuente": null},
+ {"id": "q15", "pregunta": "¿Qué temperatura hace hoy en Popayán?", "fuente": null}
+]

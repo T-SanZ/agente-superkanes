@@ -1,0 +1,14 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.chroma/
+data/private/
+.DS_Store
+data/index.json
+data/*.db
+data/clinical-index/
+.env.superkanes
+.env.superkanes.example
