@@ -26,3 +26,15 @@ def test_external_tracing_disabled_even_when_enabled_in_environment(monkeypatch)
     monkeypatch.setattr(Client, 'create_run', lambda *args, **kwargs: exported.append(kwargs))
     chat(service(), ChatRequest(species='dog', context='Paciente sintético', question='Busca casos'))
     assert exported == []
+
+
+def test_bibliographic_citations_unavailable_until_tool_returns_sources():
+    s = service()
+    original = s.client.chat.completions.create
+    limits = []
+    def create(**kwargs):
+        limits.append(kwargs['response_format']['json_schema']['schema']['properties']['evidence']['maxItems'])
+        return original(**kwargs)
+    s.client.chat.completions.create = create
+    chat(s, ChatRequest(species='dog', context='Nala DEMO', question='Busca casos'))
+    assert limits == [0, 8]

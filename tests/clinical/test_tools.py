@@ -80,7 +80,7 @@ def test_model_calls_bounded_and_duplicate_search_reused():
             return NS(choices=[NS(finish_reason='tool_calls',message=NS(content=None,tool_calls=[call]))])
         return NS(choices=[NS(finish_reason='stop',message=NS(content=json.dumps({'in_scope':True,'answer':'Caso con vómitos.','evidence':[{'source_id':'S1','passage_id':'P1'}],'context_quotes':[]})))])
     def search(case): searches.append(case.query());return [HIT]
-    service=NS(retriever=NS(search=search),client=NS(chat=NS(completions=NS(create=create))),deployment='fake',reasoning_effort=None)
+    service=NS(retriever=NS(search=search, nearest=lambda case:[HIT]),client=NS(chat=NS(completions=NS(create=create))),deployment='fake',reasoning_effort=None)
     result=chat(service,ChatRequest(species='dog',context='',question='¿Qué puede tener?'))
     assert len(calls)==4 and len(searches)==1
     assert calls[-1]['tool_choice']=='none'
@@ -89,7 +89,36 @@ def test_model_calls_bounded_and_duplicate_search_reused():
     assert any(m['role']=='tool' for m in calls[-1]['messages'])
 
 def test_descriptive_answer_needs_no_tool():
-    service=NS(retriever=NS(search=lambda case:pytest.fail('No automatic retrieval')),deployment='fake',reasoning_effort=None,
+    service=NS(retriever=NS(search=lambda case:pytest.fail('No model-selected retrieval'), nearest=lambda case:[HIT]),deployment='fake',reasoning_effort=None,
         client=NS(chat=NS(completions=NS(create=lambda **kw:NS(choices=[NS(finish_reason='stop',message=NS(content=json.dumps({'in_scope':True,'answer':'Nala.','evidence':[],'context_quotes':['P1']})))])))))
     result=chat(service,ChatRequest(species='dog',context='Nombre de mascota: Nala',question='¿Cómo se llama?'))
-    assert result['tool_calls']==[] and result['nearest_cases']==[]
+    assert result['tool_calls']==[] and result['nearest_cases'][0]['url']==HIT['url']
+
+
+def test_pubmed_answer_keeps_independent_local_neighbors(monkeypatch):
+    monkeypatch.setattr(tools, 'search_pubmed', lambda *args: [dict(HIT, url='https://pubmed.ncbi.nlm.nih.gov/123/', article_id='pubmed:123', origin='PubMed')])
+    calls=[]; queries=[]
+    def create(**kwargs):
+        calls.append(kwargs)
+        if len(calls)==1:
+            call=NS(id='external',function=NS(name='buscar_bibliografia_pubmed',arguments='{"terminos":["vomiting"]}'))
+            return NS(choices=[NS(finish_reason='tool_calls',message=NS(content=None,tool_calls=[call]))])
+        return NS(choices=[NS(finish_reason='stop',message=NS(content=json.dumps({'in_scope':True,'answer':'Posibilidad exploratoria.','evidence':[{'source_id':'S1','passage_id':'P1'}],'context_quotes':[]})))])
+    def nearest(case): queries.append((case.species,case.query()));return [HIT,HIT]
+    service=NS(retriever=NS(nearest=nearest),deployment='fake',reasoning_effort=None,client=NS(chat=NS(completions=NS(create=create))))
+    result=chat(service,ChatRequest(species='dog',context='vómito sin guardar',question='Busca PubMed'))
+    assert result['sources'][0]['origin']=='PubMed'
+    assert len(result['nearest_cases'])==1 and result['nearest_cases'][0]['url']==HIT['url']
+    assert queries[0][0]=='dog' and 'vómito sin guardar' in queries[0][1] and 'Posibilidad exploratoria.' in queries[0][1]
+    assert result['tool_calls'][0]['name']=='buscar_bibliografia_pubmed'
+
+
+def test_neighbor_failure_preserves_validated_answer():
+    from tests.clinical.test_chat import service as make_service
+    service=make_service()
+    def unavailable(case): raise OSError('index unavailable')
+    service.retriever.nearest=unavailable
+    result=chat(service,ChatRequest(species='dog',context='',question='Ayuda'))
+    assert result['answer'] and result['sources']
+    assert result['nearest_cases_status']=='unavailable'
+    assert result['nearest_cases']

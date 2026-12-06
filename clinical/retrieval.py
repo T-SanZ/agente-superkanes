@@ -28,7 +28,12 @@ class Retriever:
     def version(self) -> str:
         return self.manifest['version']
 
-    def search(self, case: Case) -> list[dict]:
+    def nearest(self, case: Case) -> list[dict]:
+        """Display-only neighbors; never evidence admitted by the clinical threshold."""
+        return self.search(case, min_similarity=-1.0)
+
+    def search(self, case: Case, *, min_similarity: float | None = None) -> list[dict]:
+        threshold = self.settings.min_similarity if min_similarity is None else min_similarity
         query = case.query()
         response = self.client.embeddings.create(model=self.deployment, input=[query])
         vector = response.data[0].embedding
@@ -40,7 +45,7 @@ class Retriever:
         found = self.collection.query(query_embeddings=[vector], n_results=min(30, len(eligible)),
                                       where={case.species: True}, include=['distances'])
         semantic = [(key, 1 - distance) for key, distance in zip(found['ids'][0], found['distances'][0])
-                    if key in eligible and 1 - distance >= self.settings.min_similarity]
+                    if key in eligible and 1 - distance >= threshold]
         if not semantic:
             return []
         query_words = words(query)

@@ -1,6 +1,9 @@
 """Conversación efímera sobre el borrador visible; herramientas bibliográficas de solo lectura."""
 import json
 import re
+from types import SimpleNamespace
+import httpx
+from openai import OpenAIError
 from typing import Literal
 from pydantic import Field
 from clinical.schemas import StrictModel, PassageSelection
@@ -58,6 +61,8 @@ HERRAMIENTAS: decide si necesitas evidencia. Para nombres, síntomas escritos, s
     # Never export patient context to LangSmith, regardless of environment flags.
     with tracing_context(enabled=False):
         for step in range(4):
+            # No bibliographic citation can exist before a tool returned sources.
+            response_schema['properties']['evidence']['maxItems'] = 8 if toolbox.hits else 0
             response = model.bind_tools(list(tools.values()),
                 response_format={'type':'json_schema','json_schema':{'name':'clinical_chat','strict':True,'schema':response_schema}},
                 tool_choice='auto' if step < 3 else 'none', parallel_tool_calls=False).invoke(messages)
@@ -91,11 +96,24 @@ HERRAMIENTAS: decide si necesitas evidencia. Para nombres, síntomas escritos, s
             sources.append({'title':hit['title'],'url':hit['url'],'quote':quote,'reviewed':hit['reviewed'], 'origin':hit.get('origin', 'Dataset veterinario')})
         elif quote not in existing['quote']:
             existing['quote'] += '\n\n' + quote
-    if re.search(r'\d[\d.,]*\s*(?:mg|mcg|µg|ml|mL|UI|comprimidos|tabletas|gotas)\b|cada\s+\d+\s*horas',answer.answer,re.I):
-        return {'answer':'No puedo indicar una pauta: el corpus actual no contiene una fuente farmacológica validada para verificar dosis.', 'sources':[], 'warning':WARNING, 'tool_calls': toolbox.events}
+    # Presentation retrieval is independent of the tools the model chose and its citations.
+    query = f"{request.context[:24000]}\nPregunta: {request.question}\nRespuesta orientativa: {answer.answer}"
+    nearest_status = 'ok'
+    try:
+        nearest = service.retriever.nearest(SimpleNamespace(species=request.species, query=lambda: query))
+    except (OpenAIError, httpx.HTTPError, OSError, ValueError, KeyError):
+        nearest = list(toolbox.local_cases.values())
+        nearest_status = 'unavailable'
     cases = {}
-    for hit in toolbox.local_cases.values():
+    for hit in nearest:
         key = hit.get('article_id', hit['url'])
         if key not in cases:
             cases[key] = {'title':hit['title'], 'url':hit['url'], 'excerpt':hit['text'], 'similarity':hit.get('similarity')}
-    return {'answer':answer.answer,'sources':sources,'warning':WARNING,'nearest_cases':list(cases.values()),'context_quotes':answer.context_quotes,'tool_calls':toolbox.events}
+        if len(cases) == 4:
+            break
+    if nearest_status == 'ok' and not cases:
+        nearest_status = 'empty'
+    if re.search(r'\d[\d.,]*\s*(?:mg|mcg|µg|ml|mL|UI|comprimidos|tabletas|gotas)\b|cada\s+\d+\s*horas',answer.answer,re.I):
+        return {'answer':'No puedo indicar una pauta: el corpus actual no contiene una fuente farmacológica validada para verificar dosis.', 'sources':[], 'warning':WARNING, 'tool_calls': toolbox.events,
+                'nearest_cases':list(cases.values()), 'nearest_cases_status':nearest_status}
+    return {'answer':answer.answer,'sources':sources,'warning':WARNING,'nearest_cases':list(cases.values()),'nearest_cases_status':nearest_status,'context_quotes':answer.context_quotes,'tool_calls':toolbox.events}

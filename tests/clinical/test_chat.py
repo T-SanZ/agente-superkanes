@@ -13,7 +13,7 @@ def service(answer='Posibilidad exploratoria con evidencia limitada.', source='S
             tool = NS(id='call-search', function=NS(name='buscar_casos_similares', arguments=json.dumps({'consulta':'vomiting fever'})))
             return NS(choices=[NS(finish_reason='tool_calls', message=NS(content=None, tool_calls=[tool]))])
         return NS(choices=[NS(finish_reason='stop',message=NS(content=json.dumps(payload)))])
-    return NS(retriever=NS(search=lambda draft: [hit]),client=NS(chat=NS(completions=NS(create=create))),deployment='fake',reasoning_effort=None,calls=calls)
+    return NS(retriever=NS(search=lambda draft: [hit], nearest=lambda draft: [hit]),client=NS(chat=NS(completions=NS(create=create))),deployment='fake',reasoning_effort=None,calls=calls)
 
 def test_current_draft_and_conversation_sent_as_untrusted_data():
     s=service()

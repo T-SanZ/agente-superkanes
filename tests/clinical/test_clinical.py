@@ -240,6 +240,7 @@ def test_ingest_real_chroma_reindex_and_species_filter(dataset,tmp_path):
     retriever=Retriever(settings,model,'synthetic')
     assert all(h['species']==['dog'] for h in retriever.search(Case(**CASE)))
     assert all(h['species']==['cat'] for h in retriever.search(Case(**dict(CASE,species='cat'))))
+    assert all(h['species']==['cat'] for h in retriever.nearest(Case(**dict(CASE,species='cat'))))
     manifest=settings.index_dir/result['version']/'manifest.json'
     manifest.write_text(manifest.read_text()+' ')
     with pytest.raises(ValueError,match='alterado'): open_index(settings.index_dir)
